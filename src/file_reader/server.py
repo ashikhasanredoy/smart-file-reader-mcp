@@ -46,7 +46,9 @@ def create_server() -> FastMCP:
 
     mcp = FastMCP(
         name="Smart File Reader",
-        dependencies=["pydantic", "pydantic-settings", "python-dotenv"],
+        host=settings.host,
+        port=settings.port,
+        dependencies=["pydantic", "pydantic-settings", "python-dotenv", "pypdf"],
     )
 
     # Register modular components
@@ -63,8 +65,16 @@ server = create_server()
 
 
 def main() -> None:
-    """CLI entry point to run the server over stdio."""
-    server.run(transport="stdio")
+    """CLI entry point to run the server over stdio, sse, or streamable-http."""
+    logger = logging.getLogger("smart-file-reader")
+    if settings.mcp_transport != "stdio":
+        logger.info(
+            "Starting remote MCP server (%s) on %s:%s",
+            settings.mcp_transport,
+            settings.host,
+            settings.port,
+        )
+    server.run(transport=settings.mcp_transport)
 
 
 if __name__ == "__main__":

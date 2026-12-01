@@ -68,6 +68,20 @@ class Settings(BaseModel):
         default_factory=lambda: os.getenv("LOG_LEVEL", "INFO").upper(),  # type: ignore
         description="Logging level.",
     )
+    mcp_transport: Literal["stdio", "sse", "streamable-http"] = Field(
+        default_factory=lambda: os.getenv("MCP_TRANSPORT", "stdio").lower(),  # type: ignore
+        description="MCP transport protocol (stdio for local, streamable-http or sse for remote).",
+    )
+    host: str = Field(
+        default_factory=lambda: os.getenv("HOST", "0.0.0.0"),
+        description="Host address to bind when running remote HTTP/SSE transport.",
+    )
+    port: int = Field(
+        default_factory=lambda: int(os.getenv("PORT", "8000")),
+        ge=1,
+        le=65535,
+        description="Port to bind when running remote HTTP/SSE transport.",
+    )
 
     def __init__(self, **data):
         # Allow passing custom allowed_roots as a string or list
